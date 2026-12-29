@@ -6,13 +6,13 @@ Supabase Anonymous Sign-In; porecla e legată de auth.uid(). Fără email sau pa
 ## Tabele
 - rooms(id, code unic, host_id, status, created_at)
 - room_players(room_id, user_id, nickname, color, ready, wins, joined_at, last_seen)
-- matches(id, room_id, status, state jsonb, turn_user_id, version, deadline, winner_id)
-- match_events(id, match_id, user_id, type, payload, created_at)
+- matches(id, room_id, status, state jsonb, seats jsonb, turn_user_id, version, deadline, winner_id)
+- match_events(id, match_id, user_id, type, payload, version, created_at)
 - messages(id, room_id, user_id, body, created_at)
 
 ## Server (Edge Functions)
 create_room, join_room, leave_room, set_color, set_ready, start_match, return_to_lobby, roll_dice, move_token, claim_timeout, send_message.
-- Reutilizează logica pură din src/game/ (compatibilă și cu Deno).
+- Logica pură a jocului stă în supabase/functions/_shared/game/ (o singură sursă de adevăr, compatibilă cu Deno), iar src/game/ o re-exportă pentru frontend și teste.
 - Verifică identitatea, apartenența la cameră, rândul și validitatea mutării.
 - Zar generat criptografic pe server.
 - Actualizare atomică în Postgres, cu verificarea câmpului version (fără mutări duble).

@@ -3,8 +3,6 @@ import {
   BASE_PROGRESS,
   HOME_PROGRESS,
   MAX_CONSECUTIVE_SIXES,
-} from './constants.ts'
-import {
   applyTimeout,
   createGameState,
   getLegalMoves,
@@ -12,8 +10,8 @@ import {
   leaveMatch,
   moveToken,
   rollDice,
-} from './engine.ts'
-import type { GameState, PlayerColor } from './types.ts'
+} from './index.ts'
+import type { GameState, PlayerColor } from './index.ts'
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0

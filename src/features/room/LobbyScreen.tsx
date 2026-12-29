@@ -14,6 +14,7 @@ type LobbyScreenProps = {
   error: string | null
   onSetColor: (color: PlayerColor) => Promise<void>
   onSetReady: (ready: boolean) => Promise<void>
+  onStartMatch: () => Promise<void>
   onLeaveRoom: () => Promise<void>
 }
 
@@ -25,6 +26,7 @@ export function LobbyScreen({
   error,
   onSetColor,
   onSetReady,
+  onStartMatch,
   onLeaveRoom,
 }: LobbyScreenProps) {
   const [copiedField, setCopiedField] = useState<'code' | 'link' | null>(null)
@@ -237,16 +239,21 @@ export function LobbyScreen({
           <>
             <button
               type="button"
-              disabled
-              className="min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300 ring-1 ring-slate-700"
+              disabled={busy || !startStatus.canStart}
+              onClick={() => void onStartMatch()}
+              className={`min-h-12 w-full rounded-xl px-4 py-3 text-base font-semibold transition ${
+                startStatus.canStart && !busy
+                  ? 'cursor-pointer bg-emerald-600 text-white shadow-lg hover:bg-emerald-500 active:scale-[0.99]'
+                  : 'cursor-not-allowed bg-slate-800 text-slate-400 ring-1 ring-slate-700'
+              }`}
             >
-              Pornește meciul
+              {busy ? 'Se pornește...' : 'Pornește meciul'}
             </button>
-            <p className="text-center text-xs text-slate-400">
-              {startStatus.canStart
-                ? 'Toți sunt pregătiți! Pornirea meciului online se activează în Etapa 5.'
-                : startStatus.reason}
-            </p>
+            {startStatus.reason && (
+              <p className="text-center text-xs text-slate-400">
+                {startStatus.reason}
+              </p>
+            )}
           </>
         ) : (
           me && (

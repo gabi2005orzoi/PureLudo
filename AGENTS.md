@@ -12,7 +12,8 @@ Joc Ludo web, online, fără reclame, oferte sau monede. Gândit în primul rân
 React, TypeScript (strict), Vite, Tailwind CSS, Supabase (Postgres, Auth anonim, Edge Functions, Realtime), Vitest.
 
 ## Structură
-- src/game/: logică pură (fără React, fără Supabase, compatibilă și cu Deno pentru Edge Functions), cu teste
+- supabase/functions/_shared/game/: sursa unică pentru logica pură a jocului (fără React, fără Supabase, compatibilă cu Deno și frontend)
+- src/game/: re-exportă logica din supabase/functions/_shared/game/ și conține testele unitare/de simulare
 - src/features/: room, board, chat
 - src/lib/supabase.ts
 - supabase/migrations/, supabase/functions/

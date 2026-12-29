@@ -12,3 +12,12 @@ verify_jwt = false
 
 [functions.set_ready]
 verify_jwt = false
+
+[functions.start_match]
+verify_jwt = false
+
+[functions.roll_dice]
+verify_jwt = false
+
+[functions.move_token]
+verify_jwt = false

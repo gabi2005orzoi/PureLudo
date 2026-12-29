@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  SAFE_SQUARES,
   getCapturableTokens,
   getGlobalTrackIndex,
   isSafeSquare,
   isValidDice,
   validateAndOrderColors,
-} from './board.ts'
-import { SAFE_SQUARES } from './constants.ts'
-import type { GameState, PlayerColor, TokensTuple } from './types.ts'
+} from './index.ts'
+import type { GameState, PlayerColor, TokensTuple } from './index.ts'
 
 function makeState(
   entries: Array<{ color: PlayerColor; tokens: TokensTuple; active?: boolean }>,

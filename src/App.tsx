@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LocalGameScreen } from './features/board/LocalGameScreen.tsx'
+import { OnlineGameScreen } from './features/board/OnlineGameScreen.tsx'
 import { LobbyScreen } from './features/room/LobbyScreen.tsx'
 import { StartScreen } from './features/room/StartScreen.tsx'
 import { useRoom } from './features/room/useRoom.ts'
@@ -9,6 +10,8 @@ function App() {
   const {
     userId,
     snapshot,
+    match,
+    pendingTransition,
     onlineUserIds,
     loading,
     busy,
@@ -19,6 +22,10 @@ function App() {
     leaveRoom,
     setColor,
     setReady,
+    startMatch,
+    rollDice,
+    moveToken,
+    acknowledgeTransition,
   } = useRoom()
 
   if (import.meta.env.DEV && devLocalMode) {
@@ -46,6 +53,23 @@ function App() {
     )
   }
 
+  if (snapshot && userId && match && snapshot.room.status !== 'lobby') {
+    return (
+      <OnlineGameScreen
+        userId={userId}
+        snapshot={snapshot}
+        match={match}
+        pendingTransition={pendingTransition}
+        busy={busy}
+        error={error}
+        onRoll={rollDice}
+        onMoveToken={moveToken}
+        onLeaveRoom={leaveRoom}
+        onAcknowledgeTransition={acknowledgeTransition}
+      />
+    )
+  }
+
   if (snapshot && userId) {
     return (
       <LobbyScreen
@@ -56,6 +80,7 @@ function App() {
         error={error}
         onSetColor={setColor}
         onSetReady={setReady}
+        onStartMatch={startMatch}
         onLeaveRoom={leaveRoom}
       />
     )

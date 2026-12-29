@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SAFE_SQUARES } from './constants.ts'
 import {
+  SAFE_SQUARES,
   applyTimeout,
   chooseTimeoutToken,
   createGameState,
@@ -9,8 +9,8 @@ import {
   leaveMatch,
   moveToken,
   rollDice,
-} from './engine.ts'
-import type { GameState, PlayerColor, TokensTuple } from './types.ts'
+} from './index.ts'
+import type { GameState, PlayerColor, TokensTuple } from './index.ts'
 
 function customState(
   entries: Array<{ color: PlayerColor; tokens: TokensTuple; active?: boolean }>,

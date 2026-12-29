@@ -82,6 +82,7 @@ export function mapRpcError(error: PostgrestLikeError): {
       }
     case '23505':
     case 'P0001':
+    case '40001':
       return {
         status: 409,
         message: error.message || 'Acțiunea nu poate fi efectuată acum.',
