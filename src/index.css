@@ -9,5 +9,57 @@
 
   body {
     @apply bg-slate-950 text-slate-100 antialiased;
+    overscroll-behavior: none;
   }
+}
+
+@keyframes pureludo-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes pureludo-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes pureludo-die-pop {
+  0% {
+    transform: scale(0.92) rotate(-6deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.pureludo-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pureludo-pulse 1.25s ease-in-out infinite;
+}
+
+.pureludo-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pureludo-burst 0.36s ease-out forwards;
+}
+
+.pureludo-die-pop {
+  animation: pureludo-die-pop 0.24s ease-out;
 }
