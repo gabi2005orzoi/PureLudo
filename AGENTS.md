@@ -1,4 +1,4 @@
-# Proiect: Ludo cu prietenii
+# Proiect: PureLudo
 
 Joc Ludo web, online, fără reclame, oferte sau monede. Gândit în primul rând pentru telefon.
 
@@ -12,7 +12,7 @@ Joc Ludo web, online, fără reclame, oferte sau monede. Gândit în primul rân
 React, TypeScript (strict), Vite, Tailwind CSS, Supabase (Postgres, Auth anonim, Edge Functions, Realtime), Vitest.
 
 ## Structură
-- src/game/: logică pură (fără React, fără Supabase), cu teste
+- src/game/: logică pură (fără React, fără Supabase, compatibilă și cu Deno pentru Edge Functions), cu teste
 - src/features/: room, board, chat
 - src/lib/supabase.ts
 - supabase/migrations/, supabase/functions/
@@ -26,7 +26,8 @@ React, TypeScript (strict), Vite, Tailwind CSS, Supabase (Postgres, Auth anonim,
 - Textele din interfață sunt în română.
 
 ## Interzis
-- Zar sau validare de mutări decise în client.
+- Zar sau validare de mutări decise în client în modul online (jocul local e doar pentru testare în dezvoltare, nu apare în versiunea publicată).
+- Scriere directă din client în tabelele Supabase.
 - Cheia secretă Supabase în frontend sau în Git.
 - Tabele fără Row Level Security.
 - Grafică, sunete, nume sau logo copiate din Ludo Club ori alte jocuri.

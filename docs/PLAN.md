@@ -1,7 +1,7 @@
 # Plan
-- [ ] 1. Schelet: Vite, React, TS, Tailwind, Vitest
-- [ ] 2. Logica din src/game cu teste pentru fiecare regulă
-- [ ] 3. Tabla și joc local pe un ecran
+- [ ] 1. Schelet: continuat peste proiectul Vite/React/TS existent + Tailwind, Vitest, structura de foldere
+- [ ] 2. Logica din src/game (compatibilă și cu Deno) cu teste pentru fiecare regulă
+- [ ] 3. Tabla și joc local pe un ecran (doar pentru testare în dezvoltare, fără buton în versiunea publicată)
 - [ ] 4. Supabase: tabele, RLS, auth anonim, camere și lobby
 - [ ] 5. Meci online cu server autoritar
 - [ ] 6. Reconectare, cronometru, meci nou în aceeași cameră
