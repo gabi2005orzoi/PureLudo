@@ -1,0 +1,14 @@
+[functions.create_room]
+verify_jwt = false
+
+[functions.join_room]
+verify_jwt = false
+
+[functions.leave_room]
+verify_jwt = false
+
+[functions.set_color]
+verify_jwt = false
+
+[functions.set_ready]
+verify_jwt = false
