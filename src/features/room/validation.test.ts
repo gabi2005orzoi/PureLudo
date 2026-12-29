@@ -45,6 +45,13 @@ describe('validare poreclă', () => {
     expect(validateNickname(' A ')).not.toBeNull()
     expect(validateNickname('12345678901234567')).not.toBeNull()
   })
+
+  it('elimină caracterele invizibile și de control din poreclă', () => {
+    expect(normalizeNickname('A\u200Bn\u00ADa\u202E\u0000\n')).toBe('Ana')
+    expect(normalizeNickname('Ana   Maria')).toBe('Ana Maria')
+    expect(validateNickname('\u200B\u200C\uFEFF')).not.toBeNull()
+    expect(validateNickname('A\u200B')).not.toBeNull()
+  })
 })
 
 describe('validare cod de cameră și link invitație', () => {

@@ -218,9 +218,10 @@ export function useRoom() {
     }
   }, [])
 
-  // Realtime subscription + Presence for the active room & matches.
-  // On DELETE events, RLS does not apply and payload.old only contains the PK,
-  // so we never filter DELETE by room_id or inspect old non-PK columns; we reload state.
+  // Private Realtime channel + Presence for the active room & matches.
+  // - Presence/Broadcast use a private channel authenticated via setAuth() and RLS on realtime.messages.
+  // - Unfiltered DELETE listeners on rooms/room_players were removed to prevent leaking room_id/user_id;
+  //   all room membership changes update rooms.updated_at so remaining members get RLS-enforced UPDATEs.
   useEffect(() => {
     if (!supabase || !activeRoomId || !userId) {
       return
@@ -228,106 +229,106 @@ export function useRoom() {
 
     const client = supabase
     const roomId = activeRoomId
+    const currentUserId = userId
+    let cancelled = false
+    let channel: ReturnType<typeof client.channel> | null = null
 
-    const channel = client.channel(`room:${roomId}`, {
-      config: {
-        presence: {
-          key: userId,
+    async function subscribe() {
+      await client.realtime.setAuth()
+      if (cancelled) {
+        return
+      }
+
+      const nextChannel = client.channel(`room:${roomId}`, {
+        config: {
+          private: true,
+          presence: {
+            key: currentUserId,
+          },
         },
-      },
-    })
+      })
+      channel = nextChannel
 
-    const syncPresence = () => {
-      const state = channel.presenceState()
-      setOnlineUserIds(new Set<string>(Object.keys(state)))
+      const syncPresence = () => {
+        const state = nextChannel.presenceState()
+        setOnlineUserIds(new Set<string>(Object.keys(state)))
+      }
+
+      nextChannel
+        .on('presence', { event: 'sync' }, syncPresence)
+        .on('presence', { event: 'join' }, syncPresence)
+        .on('presence', { event: 'leave' }, syncPresence)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'rooms',
+            filter: `id=eq.${roomId}`,
+          },
+          () => scheduleRefresh(roomId, false),
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'room_players',
+            filter: `room_id=eq.${roomId}`,
+          },
+          () => scheduleRefresh(roomId, false),
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'room_players',
+            filter: `room_id=eq.${roomId}`,
+          },
+          () => scheduleRefresh(roomId, false),
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'matches',
+            filter: `room_id=eq.${roomId}`,
+          },
+          () => scheduleRefresh(roomId, false),
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'matches',
+            filter: `room_id=eq.${roomId}`,
+          },
+          (payload) => {
+            const incoming = payload.new as MatchRecord | undefined
+            if (
+              incoming &&
+              incoming.id &&
+              typeof incoming.version === 'number'
+            ) {
+              void applyServerMatch(incoming, true)
+            } else {
+              scheduleRefresh(roomId, true)
+            }
+          },
+        )
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            void nextChannel.track({ user_id: userId })
+            // Reconnect always reloads full server state without replaying old animations.
+            scheduleRefresh(roomId, false)
+          }
+        })
     }
 
-    channel
-      .on('presence', { event: 'sync' }, syncPresence)
-      .on('presence', { event: 'join' }, syncPresence)
-      .on('presence', { event: 'leave' }, syncPresence)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'rooms',
-          filter: `id=eq.${roomId}`,
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'rooms',
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'room_players',
-          filter: `room_id=eq.${roomId}`,
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'room_players',
-          filter: `room_id=eq.${roomId}`,
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'room_players',
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'matches',
-          filter: `room_id=eq.${roomId}`,
-        },
-        () => scheduleRefresh(roomId, false),
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'matches',
-          filter: `room_id=eq.${roomId}`,
-        },
-        (payload) => {
-          const incoming = payload.new as MatchRecord | undefined
-          if (incoming && incoming.id && typeof incoming.version === 'number') {
-            void applyServerMatch(incoming, true)
-          } else {
-            scheduleRefresh(roomId, true)
-          }
-        },
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          void channel.track({ user_id: userId })
-          // Reconnect always reloads full server state without replaying old animations.
-          scheduleRefresh(roomId, false)
-        }
-      })
+    void subscribe()
 
     const handleOnlineOrVisible = () => {
       if (document.visibilityState === 'visible') {
@@ -339,13 +340,16 @@ export function useRoom() {
     document.addEventListener('visibilitychange', handleOnlineOrVisible)
 
     return () => {
+      cancelled = true
       if (refreshTimerRef.current !== null) {
         window.clearTimeout(refreshTimerRef.current)
         refreshTimerRef.current = null
       }
       window.removeEventListener('online', handleOnlineOrVisible)
       document.removeEventListener('visibilitychange', handleOnlineOrVisible)
-      void client.removeChannel(channel)
+      if (channel) {
+        void client.removeChannel(channel)
+      }
     }
   }, [activeRoomId, applyServerMatch, scheduleRefresh, userId])
 

@@ -41,6 +41,20 @@ Deno.serve(async (req) => {
     }
 
     const match = matchData as MatchRow
+    const { data: membership, error: membershipError } = await adminClient
+      .from('room_players')
+      .select('user_id')
+      .eq('room_id', match.room_id)
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (membershipError) {
+      return errorResponse('Nu s-a putut verifica apartenența la cameră.', 500)
+    }
+    // Return uniform 404 for non-members so foreign matchIds cannot probe state.
+    if (!membership) {
+      return errorResponse('Meciul nu a fost găsit.', 404)
+    }
     if (match.status !== 'playing') {
       return errorResponse('Meciul s-a încheiat.', 409)
     }

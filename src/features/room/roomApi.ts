@@ -87,13 +87,8 @@ export async function joinRoom(
   return res.snapshot
 }
 
-export async function leaveRoom(
-  roomId: string,
-): Promise<{ deleted: boolean; snapshot: RoomSnapshot | null }> {
-  return invokeEdgeFunction<{
-    deleted: boolean
-    snapshot: RoomSnapshot | null
-  }>('leave_room', { roomId })
+export async function leaveRoom(roomId: string): Promise<{ deleted: boolean }> {
+  return invokeEdgeFunction<{ deleted: boolean }>('leave_room', { roomId })
 }
 
 export async function setPlayerColor(

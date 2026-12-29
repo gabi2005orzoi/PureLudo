@@ -8,8 +8,29 @@ export const MAX_NICKNAME_LENGTH = 16
 
 const ROOM_CODE_REGEX = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/
 
+export function stripInvisibleChars(raw: string): string {
+  let out = ''
+  for (const ch of raw) {
+    const code = ch.charCodeAt(0)
+    const isControl = code <= 0x1f || (code >= 0x7f && code <= 0x9f)
+    const isInvisible =
+      code === 0x00ad ||
+      code === 0x034f ||
+      code === 0x061c ||
+      code === 0x180e ||
+      (code >= 0x200b && code <= 0x200f) ||
+      (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2060 && code <= 0x206f) ||
+      code === 0xfeff
+    if (!isControl && !isInvisible) {
+      out += ch
+    }
+  }
+  return out
+}
+
 export function normalizeNickname(raw: string): string {
-  return raw.trim()
+  return stripInvisibleChars(raw).replace(/\s+/g, ' ').trim()
 }
 
 export function validateNickname(raw: string): string | null {
