@@ -15,7 +15,7 @@ Bazate pe Ludo clasic, apropiate de Ludo Club.
 - 6, capturarea sau ajungerea acasă oferă încă o aruncare; maximum o aruncare bonus după o mutare (nu se cumulează).
 - Al treilea 6 consecutiv se anulează și rândul trece; primele două mutări rămân. Un 6 fără mutare posibilă contează la cei trei de 6; orice aruncare diferită de 6 resetează contorul.
 - Acasă se ajunge doar cu număr exact.
-- Dacă există o singură mutare posibilă, se execută automat (pionii din bază sunt echivalenți).
+- Dacă există o singură mutare logică posibilă, se execută automat (pionii proprii cu același progres, inclusiv cei din bază, sunt echivalenți).
 - Fără mutări posibile: rândul trece automat (după un 6, jucătorul aruncă din nou, dacă nu e al treilea 6 consecutiv).
 
 ## Capturare și siguranță
@@ -25,7 +25,7 @@ Bazate pe Ludo clasic, apropiate de Ludo Club.
 - Index global = (start culoare + progres) % 52; start: roșu 0, verde 13, galben 26, albastru 39.
 
 ## Timp și final
-- 30 s pentru fiecare acțiune (aruncare sau alegere). La expirare serverul joacă automat.
+- 30 s pentru fiecare acțiune (aruncare sau alegere). La expirare serverul joacă automat (dacă expiră la aruncare, aruncă zarul și execută automat și mutarea în același pas).
 - Prioritate la mutare automată (timeout): 1) capturare, 2) ajungere acasă, 3) ieșire din bază, 4) pionul cel mai avansat.
 - Jucătorul AFK rămâne pe auto-play până la finalul meciului.
 - Dacă un jucător părăsește explicit camera în timpul meciului, își pierde pionii din meci.
